@@ -11,7 +11,7 @@ license = "MIT"
 requires-python = ">=3.10"
 dependencies = [
     # Not on PyPI: https://github.com/iarsystems/cspy-py
-    "iar-cspy @ git+https://github.com/iarsystems/cspy-py.git",
+    "iar-cspy @ git+https://github.com/bjorniuppsala/cspy-py.git@demo",
     # The server uses the FastMCP API of the 1.x SDK.
     "mcp>=1.12.0,<2.0.0",
 ]
