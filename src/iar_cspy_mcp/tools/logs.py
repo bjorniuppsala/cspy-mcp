@@ -25,8 +25,8 @@ from typing import Any
 
 from iar_cspy import CSpyError
 from iar_cspy.errors import error_entry
-from iar_cspy.logs import DEBUGGER_LOG, PROBLEM_SEVERITIES, SEVERITY_PREFIXES
-from iar_cspy.types import LogEntry, LogSeverity
+from iar_cspy.logs import PROBLEM_SEVERITIES, SEVERITY_PREFIXES
+from iar_cspy.types import LogCategory, LogEntry, LogSeverity
 
 from .._app import envelope, get_client, mcp
 
@@ -56,7 +56,7 @@ def _listening() -> dict[str, Any]:
     elif client.backend.mode == "managed" and not client.backend.has_launcher:
         out["note"] = (
             "This backend is CSpyServer2 only and has no log forwarder, so no IDE logs arrive. "
-            f"The debug log is category {DEBUGGER_LOG}."
+            f"The debug log is category {LogCategory.DEBUGGER}."
         )
     elif isinstance(status["forwarder"], dict) and status["forwarder"].get("status") == "error":
         out["note"] = "The log forwarder failed to load into the IarServiceLauncher; see forwarder.error."
@@ -65,12 +65,12 @@ def _listening() -> dict[str, Any]:
 
 def _readable(listening: dict[str, Any], category: str | None) -> bool:
     """Whether there is anything to read: the debugger's log needs no forwarder."""
-    return bool(listening["listening"]) or category in (None, DEBUGGER_LOG)
+    return bool(listening["listening"]) or category in (None, LogCategory.DEBUGGER)
 
 
 def _debug_log_category(summary: Any) -> str | None:
     """Of Log_Debug (an IDE's) and CSpy_Debug (the debugger's), the one with the newest entry."""
-    found = [c for c in summary.categories if c.name in ("Log_Debug", DEBUGGER_LOG) and c.last_seq is not None]
+    found = [c for c in summary.categories if c.name in (LogCategory.DEBUG, LogCategory.DEBUGGER) and c.last_seq is not None]
     return max(found, key=lambda c: c.last_seq).name if found else None
 
 
@@ -216,9 +216,12 @@ def logs_read(
         the last build's errors and warnings: logs_read("Log_Build", problems=true)
         the newest debug log lines: logs_read("Log_Debug")
         what is new since last time: logs_read(after=<previous page.last_seq>)
+        everything stored, from the start: logs_read(session="all", after=0),
+            then after=page.last_seq until page.after is 0
 
     Args:
-        category: One log (Log_Build, Log_Debug, ...; see logs_status), or all.
+        category: One log (Log_Build, Log_Debug, Log_Tool_Output,
+            Log_Find_in_Files, ...; logs_status lists those there), or all.
             CSpy_Debug is the debugger's own log, also without an IDE.
             Without one, each line starts with its [category].
         session: "current" (each log since the IDE last restarted it), "all",
@@ -269,7 +272,7 @@ def logs_read(
     data = _shape_page(page, fmt, with_category=not category)
     data["listening_since"] = listening["listening_since"]
     if not listening["listening"]:
-        data["note"] = f"Only the debugger's own log ({DEBUGGER_LOG}): {listening.get('note', '')}".strip()
+        data["note"] = f"Only the debugger's own log ({LogCategory.DEBUGGER}): {listening.get('note', '')}".strip()
     return envelope(ok=True, tool=tool, data=data)
 
 
@@ -347,7 +350,7 @@ def build_problems(after: int, limit: int = 50) -> dict[str, Any] | None:
     if not logs.status()["registered"]:
         return None
     _settle(logs, after)
-    page = logs.page("Log_Build", after=after, severities=PROBLEM_SEVERITIES)
+    page = logs.page(LogCategory.BUILD, after=after, severities=PROBLEM_SEVERITIES)
     main = [e for e in page.entries if not e.is_sub_entry]
     shown = page.entries[:limit]
     return {

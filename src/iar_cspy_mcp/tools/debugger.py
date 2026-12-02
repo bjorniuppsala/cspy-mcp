@@ -7,7 +7,8 @@ from typing import Any
 from iar_cspy import StopResult, format_registry_uri, to_plain
 from iar_cspy.debugger import PRE_SESSION_METHODS
 from iar_cspy.errors import DC_RESULTS, ERROR_CODES, FOCUSED_DC_RESULTS, error_entry
-from iar_cspy.logs import DEBUGGER_LOG, SEVERITY_PREFIXES
+from iar_cspy.logs import SEVERITY_PREFIXES
+from iar_cspy.types import LogCategory
 
 from .._app import envelope, get_client, mcp, require_session
 from .._connection_trouble import add_connection_guidance
@@ -227,7 +228,7 @@ def debugger_get_log(max_lines: int = 100) -> list[str]:
     """
     if max_lines <= 0:
         return []
-    entries = get_client().logs.entries(DEBUGGER_LOG, limit=int(max_lines))
+    entries = get_client().logs.entries(LogCategory.DEBUGGER, limit=int(max_lines))
     return [SEVERITY_PREFIXES.get(e.severity, "") + e.text.rstrip("\n") for e in entries]
 
 

@@ -2,8 +2,22 @@
 
 `logs_status`, `logs_read` and `logs_wait_for` read what the IDE logs: the
 Build window, the Debug Log, Tool Output, Find in Files, ... Each of those is
-a *category*, named by the IDE's id: `Log_Build`, `Log_Debug`,
-`Log_Tool_Output`, `Log_Find_in_Files`, `Log_CMake_CMSIS`, ...
+a *category*, named by the IDE's id (`iar_cspy.LogCategory` has them as
+constants):
+
+| Category | Log |
+| --- | --- |
+| `Log_Build` | Build |
+| `Log_Debug` | Debug Log (an IDE's) |
+| `CSpy_Debug` | Debug Log, as the debugger reports it (see below) |
+| `Log_Tool_Output` | Tool Output |
+| `Log_Find_in_Files` | Find in Files |
+| `Log_Find_All_Ref`, `Log_Find_All_Decl`, `Log_Sel_Ambig_Def` | Find All References / Declarations, ambiguous definitions |
+| `Log_SourceBrowse` | Source browse |
+| `Log_CMake_CMSIS`, `Log_CMSISPack_Agent` | CMake/CMSIS, CMSIS-Pack agent |
+
+Any other id the IDE adds is stored and readable too; `logs_status` lists the
+categories there are.
 `project_build` and `project_configure_and_start_debug` also report the
 build's warnings and errors from `Log_Build`, in `data.problems`.
 
@@ -82,6 +96,8 @@ are indented, a source position the text does not mention is put in front
 logs_read("Log_Build", problems=true)               # the last build's problems
 logs_read("Log_Debug", limit=20)                    # the newest debug log lines
 logs_read(after=1902)                               # everything new since seq 1902
+logs_read(session="all", after=0)                   # everything stored, from the start:
+                                                    # then after=page.last_seq until page.after == 0
 ```
 
 ## Waiting
