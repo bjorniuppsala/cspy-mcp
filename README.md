@@ -133,7 +133,8 @@ we recommend using the latest IAR product version for your architecture, if poss
 
 See [docs/ide-services.md](docs/ide-services.md) for the IDE services,
 [docs/crun.md](docs/crun.md) for the C-RUN runtime-checking tools,
-[docs/logs.md](docs/logs.md) for the IDE's logs (Build, Debug Log, ...), and
+[docs/logs.md](docs/logs.md) for the IDE's logs (Build, Debug Log, ...),
+[docs/coverage.md](docs/coverage.md) for the code coverage tools, and
 cspy-py's docs for the rest:
 [guide.md](https://github.com/iarsystems/cspy-py/blob/main/docs/guide.md) for
 the full connection reference,

@@ -62,6 +62,7 @@ def test_tool_inventory(server):
         "crun_get_default_action", "crun_set_default_action", "crun_list_rules", "crun_add_rule",
         "crun_get_messages", "crun_clear_messages",
         "logs_status", "logs_read", "logs_wait_for",
+        "coverage_get_status", "coverage_set_enabled", "coverage_reset", "coverage_get_report", "coverage_get_xml",
     }  # fmt: skip
     assert names == expected
 
