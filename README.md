@@ -38,7 +38,7 @@ pip install "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp@v0.2.0"
 
 # Reproduce that release exactly (download the .lock.txt from the release page)
 pip install -c iar-cspy-mcp-0.2.0-requirements.lock.txt \
-    "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp@v0.2.0"
+    "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp@v0.2.1"
 
 # Move to the newest commit on main, or back to a release
 pip install --upgrade "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp"
