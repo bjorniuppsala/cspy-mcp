@@ -25,7 +25,9 @@ pip install "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp"
 iar-cspy-mcp --iar-path /opt/iar/ewarm       # or: python -m iar_cspy_mcp
 ```
 
-To pin a version, add `@<branch, tag or commit>` after the repository URL.
+To pin a version, add `@<branch, tag or commit>` after the repository URL, for
+example `@v0.2.0`. The version is derived from the git tags, so `pip install
+--upgrade` picks up new commits; `pip list` shows which build you have.
 Normally your MCP client starts the server for you; see below.
 
 ## Add it to your MCP client
